@@ -10,6 +10,33 @@ private struct NewLocationRequest: Identifiable {
     let coordinate: CLLocationCoordinate2D?
 }
 
+/// Rodzaj mapy wybierany przez użytkownika.
+private enum MapKind: String, CaseIterable, Identifiable {
+    case standard, satellite
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .standard: "Standardowa"
+        case .satellite: "Satelita"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .standard: "map"
+        case .satellite: "globe.americas.fill"
+        }
+    }
+
+    var style: MapStyle {
+        switch self {
+        case .standard: .standard
+        case .satellite: .imagery
+        }
+    }
+}
+
 struct MapScreen: View {
     @Environment(LocationManager.self) private var locationManager
     @Environment(\.modelContext) private var modelContext
@@ -28,6 +55,8 @@ struct MapScreen: View {
     @State private var isMultiTouch = false
     /// Odliczanie przytrzymania; anulowane, gdy palec ruszy, podniesie się lub dojdzie drugi palec.
     @State private var holdTask: Task<Void, Never>?
+    /// Wybrany rodzaj mapy (standardowa / satelita / hybrydowa).
+    @State private var mapKind: MapKind = .standard
 
     var body: some View {
         NavigationStack {
@@ -62,6 +91,7 @@ struct MapScreen: View {
                         }
                     }
                 }
+                .mapStyle(mapKind.style)
                 .mapControls {
                     MapCompass()
                 }
@@ -102,6 +132,26 @@ struct MapScreen: View {
                     }
                     .padding(.trailing, 10)
                     .padding(.bottom, 10)
+                }
+                // Wybór rodzaju mapy (lewy dolny róg) — z dala od kompasu i prawych przycisków.
+                .overlay(alignment: .bottomLeading) {
+                    Menu {
+                        Picker("Rodzaj mapy", selection: $mapKind) {
+                            ForEach(MapKind.allCases) { kind in
+                                Label(kind.title, systemImage: kind.icon).tag(kind)
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "square.3.layers.3d")
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundStyle(.tint)
+                            .frame(width: 44, height: 44)
+                            .background(.regularMaterial, in: Circle())
+                            .shadow(radius: 2)
+                    }
+                    .padding(.leading, 10)
+                    .padding(.bottom, 10)
+                    .accessibilityLabel("Rodzaj mapy")
                 }
             }
             .navigationTitle("Mapa")
