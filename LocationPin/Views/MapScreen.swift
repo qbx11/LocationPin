@@ -71,35 +71,41 @@ struct MapScreen: View {
                 .simultaneousGesture(holdToAdd(proxy: proxy))
                 // Wykrycie zoomu/obrotu (dwa palce) — anuluje odliczanie pinezki.
                 .simultaneousGesture(multiTouchGuard())
-                // Własny przycisk „Pokaż moją lokalizację" — jawnie pobiera pozycję
-                // i animuje kamerę, niezależnie od kapryśnego MapUserLocationButton.
-                .overlay(alignment: .topTrailing) {
-                    Button {
-                        Task { await centerOnUser() }
-                    } label: {
-                        Image(systemName: "location.fill")
-                            .font(.system(size: 18, weight: .medium))
-                            .foregroundStyle(.tint)
-                            .frame(width: 44, height: 44)
-                            .background(.regularMaterial, in: Circle())
-                            .shadow(radius: 2)
+                // Przyciski w prawym dolnym rogu (stos): u góry „Dodaj pinezkę
+                // w mojej lokalizacji", pod nim „Pokaż moją lokalizację".
+                // Dolny róg, aby nie zasłaniać kompasu (prawy górny róg).
+                .overlay(alignment: .bottomTrailing) {
+                    VStack(spacing: 12) {
+                        Button {
+                            newLocationRequest = NewLocationRequest(coordinate: nil)
+                        } label: {
+                            Image(systemName: "plus")
+                                .font(.system(size: 20, weight: .semibold))
+                                .foregroundStyle(.tint)
+                                .frame(width: 44, height: 44)
+                                .background(.regularMaterial, in: Circle())
+                                .shadow(radius: 2)
+                        }
+                        .accessibilityLabel("Dodaj pinezkę w mojej lokalizacji")
+
+                        Button {
+                            Task { await centerOnUser() }
+                        } label: {
+                            Image(systemName: "location.fill")
+                                .font(.system(size: 18, weight: .medium))
+                                .foregroundStyle(.tint)
+                                .frame(width: 44, height: 44)
+                                .background(.regularMaterial, in: Circle())
+                                .shadow(radius: 2)
+                        }
+                        .accessibilityLabel("Pokaż moją lokalizację")
                     }
                     .padding(.trailing, 10)
-                    .padding(.top, 10)
-                    .accessibilityLabel("Pokaż moją lokalizację")
+                    .padding(.bottom, 10)
                 }
             }
             .navigationTitle("Mapa")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        newLocationRequest = NewLocationRequest(coordinate: nil)
-                    } label: {
-                        Label("Zapisz tutaj", systemImage: "plus.circle.fill")
-                    }
-                }
-            }
             .sheet(item: $newLocationRequest) { request in
                 AddLocationSheet(presetCoordinate: request.coordinate)
                     .presentationDetents(request.coordinate == nil ? [.large] : [.medium, .large])

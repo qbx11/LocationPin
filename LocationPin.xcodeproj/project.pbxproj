@@ -189,6 +189,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Aplikacja używa Twojej lokalizacji, aby zapisać bieżące miejsce z notatką.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Aparat pozwala zrobić zdjęcie dołączane do zapisanej lokalizacji.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Dostęp do biblioteki zdjęć pozwala dołączyć zdjęcie do zapisanej lokalizacji.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -219,6 +220,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Aplikacja używa Twojej lokalizacji, aby zapisać bieżące miejsce z notatką.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Aparat pozwala zrobić zdjęcie dołączane do zapisanej lokalizacji.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Dostęp do biblioteki zdjęć pozwala dołączyć zdjęcie do zapisanej lokalizacji.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

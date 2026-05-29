@@ -6,6 +6,7 @@ import CoreLocation
 /// Formularz tworzenia nowego wpisu.
 /// Gdy `presetCoordinate` jest podane (np. z długiego przytrzymania na mapie),
 /// używa tej współrzędnej zamiast bieżącej lokalizacji urządzenia.
+/// Współrzędne są obsługiwane wyłącznie wewnętrznie — użytkownik ich nie widzi.
 struct AddLocationSheet: View {
     @Environment(LocationManager.self) private var locationManager
     @Environment(\.modelContext) private var modelContext
@@ -20,39 +21,19 @@ struct AddLocationSheet: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var photoData: Data?
 
-    @State private var isLocating = true
-    @State private var errorMessage: String?
+    @State private var showingCamera = false
+    @State private var locationFailed = false
 
     var body: some View {
         NavigationStack {
             Form {
-                Section(presetCoordinate == nil ? "Bieżąca lokalizacja" : "Wybrane miejsce na mapie") {
-                    if isLocating {
-                        HStack {
-                            ProgressView()
-                            Text("Ustalanie pozycji…")
-                                .foregroundStyle(.secondary)
-                        }
-                    } else if let coordinate {
-                        Label(
-                            String(format: "%.5f, %.5f", coordinate.latitude, coordinate.longitude),
-                            systemImage: presetCoordinate == nil ? "location.fill" : "mappin.circle.fill"
-                        )
-                        .font(.subheadline)
-                    } else {
-                        Label(errorMessage ?? "Brak lokalizacji", systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(.red)
-                        Button("Spróbuj ponownie") { Task { await locate() } }
-                    }
+                Section("Oznaczenie") {
+                    EmojiPickerView(selection: $emoji)
                 }
 
                 Section("Notatka") {
                     TextField("Np. piętro 3, miejsce 14", text: $note, axis: .vertical)
                         .lineLimit(1...3)
-                }
-
-                Section("Oznaczenie") {
-                    EmojiPickerView(selection: $emoji)
                 }
 
                 Section("Zdjęcie") {
@@ -63,16 +44,28 @@ struct AddLocationSheet: View {
                             .frame(maxHeight: 200)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                     }
-                    PhotosPicker(
-                        selection: $photoItem,
-                        matching: .images,
-                        photoLibrary: .shared()
-                    ) {
-                        Label(
-                            photoData == nil ? "Dodaj zdjęcie" : "Zmień zdjęcie",
-                            systemImage: "photo"
-                        )
+
+                    HStack(spacing: 12) {
+                        PhotosPicker(
+                            selection: $photoItem,
+                            matching: .images,
+                            photoLibrary: .shared()
+                        ) {
+                            Label("Dodaj zdjęcie", systemImage: "photo.on.rectangle")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+
+                        Button {
+                            showingCamera = true
+                        } label: {
+                            Label("Zrób zdjęcie", systemImage: "camera")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(!CameraPicker.isAvailable)
                     }
+
                     if photoData != nil {
                         Button("Usuń zdjęcie", role: .destructive) {
                             photoData = nil
@@ -95,7 +88,6 @@ struct AddLocationSheet: View {
             .task {
                 if let presetCoordinate {
                     coordinate = presetCoordinate
-                    isLocating = false
                 } else {
                     await locate()
                 }
@@ -105,19 +97,29 @@ struct AddLocationSheet: View {
                     photoData = try? await newItem?.loadTransferable(type: Data.self)
                 }
             }
+            .sheet(isPresented: $showingCamera) {
+                CameraPicker { data in
+                    photoData = data
+                    photoItem = nil
+                }
+                .ignoresSafeArea()
+            }
+            .alert("Nie udało się ustalić lokalizacji", isPresented: $locationFailed) {
+                Button("Ponów") { Task { await locate() } }
+                Button("Anuluj", role: .cancel) { dismiss() }
+            } message: {
+                Text("Sprawdź, czy aplikacja ma dostęp do lokalizacji.")
+            }
         }
     }
 
     private func locate() async {
-        isLocating = true
-        errorMessage = nil
         do {
             let location = try await locationManager.currentLocation()
             coordinate = location.coordinate
         } catch {
-            errorMessage = error.localizedDescription
+            locationFailed = true
         }
-        isLocating = false
     }
 
     private func save() {
