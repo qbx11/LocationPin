@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Pojedynczy wiersz listy lokalizacji: emotka, notatka, adres i data.
+
 struct LocationRow: View {
     let location: SavedLocation
 

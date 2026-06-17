@@ -3,7 +3,7 @@ import SwiftData
 
 @main
 struct LocationPinApp: App {
-    /// Serwis lokalizacji współdzielony przez cały interfejs.
+    /// Współdzielony serwis lokalizacji.
     @State private var locationManager = LocationManager()
 
     var body: some Scene {

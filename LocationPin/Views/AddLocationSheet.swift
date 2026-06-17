@@ -3,16 +3,13 @@ import SwiftData
 import PhotosUI
 import CoreLocation
 
-/// Formularz tworzenia nowego wpisu.
-/// Gdy `presetCoordinate` jest podane (np. z długiego przytrzymania na mapie),
-/// używa tej współrzędnej zamiast bieżącej lokalizacji urządzenia.
-/// Współrzędne są obsługiwane wyłącznie wewnętrznie — użytkownik ich nie widzi.
+/// Formularz nowego wpisu
 struct AddLocationSheet: View {
     @Environment(LocationManager.self) private var locationManager
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    /// Gotowa współrzędna wybrana na mapie; nil = użyj bieżącej lokalizacji.
+    /// Współrzędna z mapy
     var presetCoordinate: CLLocationCoordinate2D? = nil
 
     @State private var note = ""
@@ -133,7 +130,7 @@ struct AddLocationSheet: View {
         )
         modelContext.insert(location)
 
-        // Reverse geocoding w tle — uzupełnia adres po zapisaniu wpisu.
+        // Adres uzupełniany w tle po zapisie.
         Task {
             if let address = await locationManager.reverseGeocode(coordinate) {
                 location.address = address

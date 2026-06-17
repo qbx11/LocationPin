@@ -1,13 +1,12 @@
 import SwiftUI
 import UIKit
 
-/// Most do natywnego aparatu (UIImagePickerController) — pozwala zrobić zdjęcie
-/// i zwraca je jako JPEG `Data`. Aparat działa wyłącznie na urządzeniu (nie w symulatorze).
+/// Most do aparatu
 struct CameraPicker: UIViewControllerRepresentable {
     @Environment(\.dismiss) private var dismiss
     var onCapture: (Data) -> Void
 
-    /// Czy urządzenie ma dostępny aparat (false m.in. w symulatorze).
+    /// Czy aparat jest dostępny
     static var isAvailable: Bool {
         UIImagePickerController.isSourceTypeAvailable(.camera)
     }

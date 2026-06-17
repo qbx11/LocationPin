@@ -3,8 +3,7 @@ import SwiftData
 import MapKit
 import PhotosUI
 
-/// Szczegóły wpisu. Domyślnie tryb podglądu (od góry: Nawiguj, notatka, adres,
-/// duże zdjęcie). Edycja danych jest możliwa dopiero po wciśnięciu „Edytuj".
+/// Szczegóły wpisu: tryb podglądu
 struct LocationDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -61,7 +60,6 @@ struct LocationDetailView: View {
         }
     }
 
-    // MARK: - Tryb podglądu
 
     @ViewBuilder
     private var viewingContent: some View {
@@ -100,7 +98,6 @@ struct LocationDetailView: View {
         }
     }
 
-    // MARK: - Tryb edycji
 
     @ViewBuilder
     private var editingContent: some View {

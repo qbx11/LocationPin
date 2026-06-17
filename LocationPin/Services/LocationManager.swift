@@ -2,21 +2,19 @@ import Foundation
 import CoreLocation
 import Observation
 
-/// Obserwowalny wrapper na CLLocationManager.
-/// Zarządza uprawnieniami, jednorazowym pobraniem bieżącej pozycji oraz reverse geocodingiem.
 @Observable
 final class LocationManager: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     private let geocoder = CLGeocoder()
 
-    /// Aktualny status autoryzacji dostępu do lokalizacji.
+    /// Status autoryzacji lokalizacji.
     var authorizationStatus: CLAuthorizationStatus
-    /// Ostatnia znana lokalizacja użytkownika.
+    /// Ostatnia znana pozycja.
     var lastLocation: CLLocation?
-    /// Komunikat błędu do pokazania w UI (np. brak uprawnień).
+    /// Komunikat błędu dla UI.
     var errorMessage: String?
 
-    /// Kontynuacje oczekujące na jednorazowy odczyt pozycji.
+    /// Kontynuacje czekające na odczyt pozycji.
     private var locationContinuations: [CheckedContinuation<CLLocation, Error>] = []
 
     enum LocationError: LocalizedError {
@@ -38,14 +36,14 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         manager.desiredAccuracy = kCLLocationAccuracyBest
     }
 
-    /// Prosi o uprawnienia, jeśli jeszcze nie zostały określone.
+    /// Prosi o uprawnienia, jeśli nieokreślone.
     func requestAuthorization() {
         if authorizationStatus == .notDetermined {
             manager.requestWhenInUseAuthorization()
         }
     }
 
-    /// Jednorazowo pobiera bieżącą lokalizację urządzenia.
+    /// Pobiera bieżącą pozycję urządzenia.
     func currentLocation() async throws -> CLLocation {
         switch authorizationStatus {
         case .notDetermined:
@@ -62,7 +60,7 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    /// Zamienia współrzędne na czytelny adres. Zwraca nil, jeśli się nie powiedzie.
+    /// Zamienia współrzędne na adres
     func reverseGeocode(_ coordinate: CLLocationCoordinate2D) async -> String? {
         let location = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
         guard let placemark = try? await geocoder.reverseGeocodeLocation(location).first else {
@@ -79,7 +77,7 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         return address.isEmpty ? nil : address
     }
 
-    // MARK: - CLLocationManagerDelegate
+
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         authorizationStatus = manager.authorizationStatus

@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// Pozioma paleta szybkiego wyboru emotki oznaczającej lokalizację.
+
 struct EmojiPickerView: View {
     @Binding var selection: String
 
-    /// Najczęstsze emotki dla miejsc (auto, parking, dom itp.).
+    /// Emotki
     private let emojis = ["📍", "🚗", "🅿️", "🏠", "🏢", "🍽️", "🛒", "⭐️", "🏥", "🏖️", "⛽️", "🚲"]
 
     var body: some View {

@@ -3,14 +3,13 @@ import SwiftData
 import MapKit
 import CoreLocation
 
-/// Żądanie utworzenia nowego wpisu. `coordinate == nil` oznacza użycie
-/// bieżącej lokalizacji; podana współrzędna pochodzi z przytrzymania na mapie.
+/// Żądanie nowego wpisu
 private struct NewLocationRequest: Identifiable {
     let id = UUID()
     let coordinate: CLLocationCoordinate2D?
 }
 
-/// Rodzaj mapy wybierany przez użytkownika.
+/// Rodzaj mapy.
 private enum MapKind: String, CaseIterable, Identifiable {
     case standard, satellite
     var id: Self { self }
@@ -47,15 +46,15 @@ struct MapScreen: View {
     )
     @State private var newLocationRequest: NewLocationRequest?
     @State private var selectedLocation: SavedLocation?
-    /// Zmiana wartości wyzwala haptyczny feedback przy zrzuceniu pinezki.
+    /// Wyzwala haptykę przy zrzuceniu pinezki.
     @State private var dropHaptic = 0
-    /// Zapobiega wielokrotnemu zrzuceniu pinezki w jednym cyklu gestu.
+    /// Blokuje wielokrotny zrzut w jednym geście.
     @State private var didDrop = false
-    /// True w trakcie gestu dwoma palcami (zoom/obrót) — blokuje zrzut pinezki.
+    /// True podczas gestu dwoma palcami — blokuje zrzut pinezki.
     @State private var isMultiTouch = false
-    /// Odliczanie przytrzymania; anulowane, gdy palec ruszy, podniesie się lub dojdzie drugi palec.
+    /// Timer przytrzymania
     @State private var holdTask: Task<Void, Never>?
-    /// Wybrany rodzaj mapy (standardowa / satelita / hybrydowa).
+    /// Wybrany rodzaj mapy.
     @State private var mapKind: MapKind = .standard
 
     var body: some View {
@@ -81,7 +80,7 @@ struct MapScreen: View {
                         }
                     }
 
-                    // Tymczasowa pinezka w miejscu przytrzymania (póki otwarty formularz).
+                    // Tymczasowa pinezka w punkcie przytrzymania.
                     if let pending = newLocationRequest?.coordinate {
                         Annotation("Nowa lokalizacja", coordinate: pending) {
                             Image(systemName: "mappin.circle.fill")
@@ -95,15 +94,11 @@ struct MapScreen: View {
                 .mapControls {
                     MapCompass()
                 }
-                // Przytrzymanie palca na mapie → zrzut pinezki w wybranym punkcie.
-                // simultaneousGesture: mapa zachowuje własne przesuwanie/zoom,
-                // a nasz gest działa równolegle (nie przejmuje dotyku na wyłączność).
+                // Przytrzymanie na mapie → zrzut pinezki
                 .simultaneousGesture(holdToAdd(proxy: proxy))
-                // Wykrycie zoomu/obrotu (dwa palce) — anuluje odliczanie pinezki.
+                
                 .simultaneousGesture(multiTouchGuard())
-                // Przyciski w prawym dolnym rogu (stos): u góry „Dodaj pinezkę
-                // w mojej lokalizacji", pod nim „Pokaż moją lokalizację".
-                // Dolny róg, aby nie zasłaniać kompasu (prawy górny róg).
+                
                 .overlay(alignment: .bottomTrailing) {
                     VStack(spacing: 12) {
                         Button {
@@ -133,7 +128,7 @@ struct MapScreen: View {
                     .padding(.trailing, 10)
                     .padding(.bottom, 10)
                 }
-                // Wybór rodzaju mapy (lewy dolny róg) — z dala od kompasu i prawych przycisków.
+                // Wybór rodzaju mapy
                 .overlay(alignment: .bottomLeading) {
                     Menu {
                         Picker("Rodzaj mapy", selection: $mapKind) {
@@ -170,7 +165,7 @@ struct MapScreen: View {
         }
     }
 
-    /// Pobiera bieżącą lokalizację i animuje kamerę tak, by wyśrodkować ją na użytkowniku.
+    /// Pobiera pozycję i centruje kamerę na użytkowniku.
     @MainActor
     private func centerOnUser() async {
         locationManager.requestAuthorization()
@@ -185,26 +180,14 @@ struct MapScreen: View {
                 )
             }
         } catch {
-            // Brak uprawnień lub nie udało się ustalić pozycji — pomijamy po cichu.
+            // Brak uprawnień lub pozycji — pomijamy po cichu.
         }
     }
 
-    /// Parametry dobrane tak, by odwzorować zachowanie Apple Maps / Google Maps,
-    /// które używają UILongPressGestureRecognizer z domyślnymi wartościami:
-    ///  - czas przytrzymania ~0.5 s (minimumPressDuration),
-    ///  - tolerancja ruchu ~10 pt (allowableMovement) — drgnięcie palca jest OK,
-    ///    większy ruch traktujemy jako przesuwanie mapy, nie zrzut pinezki.
     private let holdDuration = 0.5
     private let holdTolerance: CGFloat = 10
 
-    /// Detekcja przytrzymania oparta na czasie — wierne odwzorowanie
-    /// UILongPressGestureRecognizer z Apple/Google Maps. DragGesture o zerowym
-    /// dystansie emituje zdarzenie już w chwili dotknięcia (bez ruchu), więc:
-    ///  - od razu konwertujemy punkt dotyku na współrzędną (póki mapa jest nieruchoma),
-    ///  - uruchamiamy timer na `holdDuration`; po jego upływie spada pinezka —
-    ///    bez konieczności poruszania palcem.
-    /// Ruch ponad `holdTolerance` = przesuwanie mapy → timer anulowany (brak pinezki).
-    /// Krótki tap nie zdąży odpalić timera, więc nie zrzuca przypadkowo.
+  
     private func holdToAdd(proxy: MapProxy) -> some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .local)
             .onChanged { value in
@@ -232,8 +215,7 @@ struct MapScreen: View {
             }
     }
 
-    /// Gest dwoma palcami (zoom/obrót). Ustawia flagę blokującą zrzut pinezki,
-    /// dzięki czemu powiększanie/pomniejszanie mapy nie dodaje przypadkowego miejsca.
+  
     private func multiTouchGuard() -> some Gesture {
         MagnifyGesture(minimumScaleDelta: 0)
             .simultaneously(with: RotateGesture(minimumAngleDelta: .zero))

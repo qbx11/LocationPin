@@ -2,8 +2,7 @@ import Foundation
 import SwiftData
 import CoreLocation
 
-/// Pojedyncza zapisana lokalizacja wraz z notatką, emotką i opcjonalnym zdjęciem.
-/// SwiftData zarządza zapisem/odczytem tego modelu lokalnie na urządzeniu.
+/// Zapisana lokalizacja
 @Model
 final class SavedLocation {
     var id: UUID
@@ -11,9 +10,9 @@ final class SavedLocation {
     var longitude: Double
     var note: String
     var emoji: String
-    /// Zdjęcie trzymane poza główną bazą, by nie obciążać store'a.
+    /// Zdjęcie trzymane poza główną bazą.
     @Attribute(.externalStorage) var photoData: Data?
-    /// Adres uzyskany przez reverse geocoding (cache'owany po zapisie).
+    /// Adres z reverse geocodingu, uzupełniany po zapisie.
     var address: String?
     var createdAt: Date
 
